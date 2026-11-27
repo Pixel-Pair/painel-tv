@@ -91,7 +91,7 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.8vw;
 .slide-bar i{display:block;height:100%;width:100%;background:var(--brand);transform:scaleX(0);transform-origin:left;will-change:transform}
 
 /* lateral */
-.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.8vh;min-height:0}
+.side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1.8vh;min-height:0}
 .quotes{padding:2.4vh 1.6vw 1.2vh}
 .qrow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:1.2vw;padding:1.3vh 0;border-top:1px solid var(--border)}
 .qrow:first-of-type{border-top:0;margin-top:1.4vh}
@@ -104,6 +104,21 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.8vw;
 .qrow .vl span{font-size:1.5vh;font-weight:700}
 .up{color:var(--up)} .down{color:var(--down)}
 
+/* aniversários */
+.bday{padding:2vh 1.6vw 2vh}
+.bd-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vw;margin-top:1.4vh}
+.bd{display:flex;align-items:center;gap:.7vw;padding:1vh .7vw;border-radius:1.2vh;background:var(--surface-2);border:1px solid var(--border);min-width:0}
+.bd .dt{flex:0 0 auto;width:5vh;text-align:center;border-radius:.9vh;background:var(--brand-soft);color:#b9c8ff;padding:.5vh 0;line-height:1}
+.bd .dt b{display:block;font-size:2.3vh;font-weight:800;color:#fff}
+.bd .dt span{font-size:1.1vh;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.bd .nm{min-width:0}
+.bd .nm b{display:block;font-size:1.9vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .nm span{font-size:1.35vh;color:var(--muted);font-weight:600}
+.bd.hoje{background:linear-gradient(135deg,#4d6ef2,#7a4df2);border-color:transparent}
+.bd.hoje .dt{background:rgba(255,255,255,.2);color:#fff}
+.bd.hoje .nm span{color:#fff;opacity:.9}
+.tick .n.bdn{color:#fff;font-weight:800}
+
 .news{display:grid}
 .news-slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;will-change:opacity}
 .news-slide.on{opacity:1}
@@ -115,7 +130,7 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.8vw;
 .news-body{position:absolute;left:1.6vw;right:1.6vw;bottom:3vh;z-index:2}
 .src{display:inline-block;font-size:1.4vh;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--brand);padding:.5vh .8vw;border-radius:.6vh;margin-bottom:1.4vh}
 .src + .ago{font-size:1.5vh;color:#c7d0e6;margin-left:.8vw;font-weight:600}
-.news-body h2{font-size:3.1vh;line-height:1.22;font-weight:800;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
+.news-body h2{font-size:3.1vh;line-height:1.22;font-weight:800;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
 .news-progress{position:absolute;left:0;bottom:0;height:.45vh;width:100%;background:var(--brand);z-index:3;transform:scaleX(0);transform-origin:left;will-change:transform}
 
 /* ============ LETREIRO ============ */
@@ -200,7 +215,7 @@ footer{display:flex;align-items:stretch;height:6.6vh;margin:0 -2.6vw;background:
       </div>
     </div>
     <div class="chart" id="h-chart"></div>
-    <div class="hero-foot"><span id="h-src">Fonte: AwesomeAPI · cotação de compra</span><div class="slide-bar"><i id="slide-bar"></i></div></div>
+    <div class="hero-foot"><span id="h-src">Fonte: Coinbase · Binance · BCE — atualizado a cada minuto</span><div class="slide-bar"><i id="slide-bar"></i></div></div>
   </section>
 
   <section class="side">
@@ -208,8 +223,12 @@ footer{display:flex;align-items:stretch;height:6.6vh;margin:0 -2.6vw;background:
       <div class="eyebrow">Mercados</div>
       <div id="quotes"></div>
     </div>
+    <div class="card bday">
+      <div class="eyebrow">Aniversários</div>
+      <div class="bd-list" id="bd-list"></div>
+    </div>
     <div class="card news" id="news">
-      <div class="news-top"><div class="eyebrow">Notícias</div><span class="count" id="news-count"></span></div>
+      <div class="news-top"><div></div><span class="count" id="news-count"></span></div>
       <div class="news-progress" id="news-progress"></div>
     </div>
   </section>
@@ -249,6 +268,9 @@ const CONFIG = {
   indicesLetreiro: ["IBOVESPA", "IFIX", "SP500", "NASDAQ", "DOWJONES"],
   hgKey: "",                   // opcional: chave grátis da hgbrasil.com, se o limite sem chave apertar
   atualizaIndicesMin: 2,
+  // aniversários: [nome, "DD-MM"]
+  aniversarios: [["Girotto","06-01"], ["Sapo","08-02"], ["João","15-04"], ["Vande","30-05"],
+                 ["Gustas","16-07"], ["João","16-07"], ["Lucas","01-09"], ["Paulo","22-12"]],
   feeds: [
     "https://g1.globo.com/rss/g1/economia/",
     "https://www.infomoney.com.br/feed/",
@@ -331,30 +353,72 @@ function bigChart(el, series){
   </svg>`;
 }
 
-/* ---- cotações (AwesomeAPI) ---- */
-const API = "https://economia.awesomeapi.com.br/json";
+/* ---- cotações ---- */
 const ALL = [...new Set([...CONFIG.destaque, ...CONFIG.mercados])].filter(c => c.includes("-"));
 let last = {}, hist = {}, heroIdx = 0;
 
+/* A AwesomeAPI gratuita bloqueia após ~100 pedidos ("Quota exceeded"), então:
+   - agora: Coinbase (dólar e euro, atualiza a cada minuto) e Binance (bitcoin)
+   - histórico 30 dias: Frankfurter (dólar e euro) e Binance (bitcoin) */
+const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+function fechamentoAnterior(c){
+  const h = hist[c] || [], hoje = new Date(); hoje.setHours(0,0,0,0);
+  for (let i = h.length-1; i >= 0; i--) if (h[i].t*1000 < hoje.getTime()) return h[i].v;
+  return h.length ? h[h.length-1].v : null;
+}
+function faixaDoDia(c, v){ // mín./máx. do dia observados pelo próprio painel
+  const k = "faixa-"+c, d = today();
+  let f = null; try { f = JSON.parse(localStorage.getItem(k)||"null"); } catch(e){}
+  if (!f || f.d !== d) f = {d, low:v, high:v};
+  f.low = Math.min(f.low, v); f.high = Math.max(f.high, v);
+  try { localStorage.setItem(k, JSON.stringify(f)); } catch(e){}
+  return f;
+}
 async function loadLast(){
-  const r = await fetch(`${API}/last/${ALL.join(",")}`);
-  if (!r.ok) throw new Error(r.status);
-  last = await r.json();
+  const novo = {};
+  const [fiat, btc] = await Promise.allSettled([
+    getJSON("https://api.coinbase.com/v2/exchange-rates?currency=USD"),
+    getJSON("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCBRL"),
+  ]);
+  if (fiat.status === "fulfilled"){
+    const r = fiat.value.data.rates, brl = +r.BRL;
+    const valores = {"USD-BRL": brl, "EUR-BRL": brl / +r.EUR};
+    for (const c of ALL){
+      const bid = valores[c]; if (!bid) continue;
+      const ant = fechamentoAnterior(c) || bid, f = faixaDoDia(c, bid);
+      novo[key(c)] = {bid, varBid: bid-ant, pctChange: (bid/ant-1)*100, low: f.low, high: f.high};
+    }
+  }
+  if (btc.status === "fulfilled" && ALL.includes("BTC-BRL")){
+    const b = btc.value;
+    novo.BTCBRL = {bid:+b.lastPrice, varBid:+b.priceChange, pctChange:+b.priceChangePercent, low:+b.lowPrice, high:+b.highPrice};
+  }
+  if (!Object.keys(novo).length) throw new Error("sem cotações");
+  last = Object.assign({}, last, novo);
   { const n = new Date(); $("updated").textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`; }
 }
 async function loadHist(){
+  const ini = new Date(Date.now() - 32*864e5).toISOString().slice(0,10);
   for (const c of ALL){
     try{
-      const r = await fetch(`${API}/daily/${c}/30`);
-      if (r.ok) hist[c] = (await r.json()).map(a => ({t:+a.timestamp, v:+a.bid})).reverse();
+      if (c === "BTC-BRL"){
+        const k = await getJSON("https://api.binance.com/api/v3/klines?symbol=BTCBRL&interval=1d&limit=30");
+        hist[c] = k.map(a => ({t: a[0]/1000, v: +a[4]}));
+      } else {
+        const j = await getJSON(`https://api.frankfurter.dev/v1/${ini}..?base=${base(c)}&symbols=BRL`);
+        hist[c] = Object.keys(j.rates).sort().map(d => ({t: Date.parse(d+"T12:00:00")/1000, v: +j.rates[d].BRL}));
+      }
     }catch(e){}
-    await new Promise(res => setTimeout(res, 400));
   }
 }
 function series(c){
   const h = (hist[c]||[]).map(p => ({...p}));
   const q = last[key(c)];
-  if (q && h.length) h[h.length-1].v = +q.bid;
+  if (q && h.length){
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    if (h[h.length-1].t*1000 < hoje.getTime()) h.push({t: Date.now()/1000, v: +q.bid});
+    else h[h.length-1].v = +q.bid;
+  }
   return h;
 }
 
@@ -468,7 +532,7 @@ function renderHero(){
   const c = CONFIG.destaque[heroIdx % CONFIG.destaque.length];
   $("tabs").innerHTML = CONFIG.destaque.map((x,i) => `<span class="${i===heroIdx%CONFIG.destaque.length?"on":""}">${base(x)}</span>`).join("");
   if (c === "IBOV"){ if (!renderHeroIbov()) { heroIdx++; renderHero(); } return; }
-  $("h-src").textContent = "Fonte: AwesomeAPI · cotação de compra";
+  $("h-src").textContent = "Fonte: Coinbase · Binance · BCE — atualizado a cada minuto";
   const q = last[key(c)]; if (!q) return;
   const b = base(c), bid = +q.bid, p = +q.pctChange, d = decFor(bid), up = p >= 0;
   $("h-badge").textContent = b;
@@ -584,6 +648,25 @@ function startTicker(unit){
     tickAnim.onfinish = () => { const next = tickPending || tickUnit; tickPending = null; startTicker(next); };
   });
 }
+/* ---- aniversários ---- */
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function proximosAniversarios(){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  return CONFIG.aniversarios.map(([nome, dm]) => {
+    const [d, m] = dm.split("-").map(Number);
+    let dt = new Date(hoje.getFullYear(), m-1, d);
+    if (dt < hoje) dt = new Date(hoje.getFullYear()+1, m-1, d);
+    return {nome, d, m, dias: Math.round((dt - hoje)/864e5)};
+  }).sort((a, b) => a.dias - b.dias);
+}
+function aniversariantesHoje(){ return proximosAniversarios().filter(a => a.dias === 0).map(a => a.nome); }
+function renderAniversarios(){
+  const quando = n => n === 0 ? "Hoje! Parabéns" : n === 1 ? "amanhã" : `em ${n} dias`;
+  $("bd-list").innerHTML = proximosAniversarios().slice(0, 3).map(a =>
+    `<div class="bd${a.dias === 0 ? " hoje" : ""}"><div class="dt"><b>${pad(a.d)}</b><span>${MESES[a.m-1]}</span></div>` +
+    `<div class="nm"><b>${a.nome}</b><span>${quando(a.dias)}</span></div></div>`).join("");
+}
+
 function buildTicker(){
   const is = CONFIG.indicesLetreiro.map(k => {
     const i = indices[k]; if (!i) return "";
@@ -596,17 +679,20 @@ function buildTicker(){
     return `<span class="q"><b>${base(c)}</b>${fmt(+q.bid, decFor(+q.bid))} <span class="${up?"up":"down"}">${up?"▲":"▼"}${fmt(Math.abs(p),2)}%</span></span>`;
   }).join("");
   const ns = news.slice(0, 15).map(n => `<span class="n">${n.title}</span>`).join("");
-  const unit = `<span class="qs">${qs}</span>${ns}`;
+  const bds = aniversariantesHoje().map(n => `<span class="n bdn">Feliz aniversário, ${n}! Parabéns da equipe Pixel Pair</span>`).join("");
+  const unit = `<span class="qs">${qs}</span>${bds}${ns}`;
   if (unit === tickSig) return; tickSig = unit;
   if (!tickAnim) startTicker(unit); else tickPending = unit;
 }
 
 /* ---- início ---- */
+renderAniversarios();
+setInterval(() => { renderAniversarios(); buildTicker(); }, 10*60*1000);
 (async () => {
   await refreshQuotes(); nextHero();
   loadIndices();
   refreshNews();
-  await loadHist(); renderMarkets(); renderHero();
+  await loadHist(); await refreshQuotes(); // de novo, já com o fechamento de ontem para a variação
 })();
 setInterval(refreshQuotes, CONFIG.atualizaCotacaoSeg*1000);
 setInterval(async () => { await loadHist(); renderMarkets(); renderHero(); }, 30*60*1000);
